@@ -1,0 +1,23 @@
+<resources>
+    <string name="login_brand">RecolhaPro</string>
+    <string name="login_tagline">Logística interna, sem atritos.</string>
+    <string name="login_email">E-mail</string>
+    <string name="login_email_hint">nome@empresa.pt</string>
+    <string name="login_password">Palavra-passe</string>
+    <string name="login_password_hint">••••••••</string>
+    <string name="login_show">Mostrar palavra-passe</string>
+    <string name="login_hide">Ocultar palavra-passe</string>
+    <string name="login_submit">Entrar</string>
+    <string name="login_recover">Recuperar acesso</string>
+    <string name="login_email_required">Introduz o teu e-mail.</string>
+    <string name="login_email_invalid">Introduz um endereço de e-mail válido.</string>
+    <string name="login_password_required">Introduz a tua palavra-passe.</string>
+    <string name="login_failed">Não foi possível iniciar sessão. Confirma o e-mail e a palavra-passe.</string>
+    <string name="login_network_error">Sem ligação ao Firebase. Verifica a ligação à Internet e tenta novamente.</string>
+    <string name="login_reset_sent">Se existir uma conta com este e-mail, receberás uma mensagem para redefinir a palavra-passe.</string>
+    <string name="login_reset_failed">Não foi possível recuperar o acesso. Tenta novamente.</string>
+    <string name="login_firebase_missing">O Firebase ainda não está configurado nesta instalação.</string>
+    <string name="login_signed_in">Sessão iniciada</string>
+    <string name="login_sign_out">Terminar sessão</string>
+    <string name="login_footer">Acesso seguro · RecolhaPro v%1$s</string>
+</resources>

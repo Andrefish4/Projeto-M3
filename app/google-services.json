@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "287740694670",
+    "project_id": "recolhapro",
+    "storage_bucket": "recolhapro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:287740694670:android:e4fdea8ec6c683e7e139df",
+        "android_client_info": {
+          "package_name": "com.example.projeto_m3"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRGHVT_qsg1ivXhlDM0HVtkGb1aTXxQ28"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

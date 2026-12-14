@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function roleOf(uid) {
+      return get(/databases/$(database)/documents/members/$(uid)).data.role;
+    }
+    function hasRole(role) {
+      return signedIn() && roleOf(request.auth.uid) == role;
+    }
+    function priority(value) {
+      return value in ['NORMAL', 'HIGH', 'URGENT'];
+    }
+    function text(value, limit) {
+      return value is string && value.size() > 0 && value.size() <= limit;
+    }
+
+    match /members/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid
+        || hasRole('manager') && resource.data.role == 'driver';
+      allow list: if hasRole('manager') && resource.data.role == 'driver';
+    }
+
+    match /orders/{id} {
+      allow get: if resource == null && hasRole('worker') && id.split('_')[0] == request.auth.uid;
+      allow read: if signedIn() && (
+        (hasRole('worker') && resource.data.ownerUid == request.auth.uid)
+        || hasRole('manager')
+        || (hasRole('driver') && resource.data.driverUid == request.auth.uid)
+      );
+
+      allow create: if hasRole('worker')
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'material', 'quantity', 'destination', 'type', 'priority', 'notes', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'material', 'quantity', 'destination', 'type', 'priority', 'notes', 'status', 'createdAt'
+        ])
+        && id.split('_')[0] == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.createdAt == request.time
+        && text(request.resource.data.material, 200)
+        && text(request.resource.data.quantity, 80)
+        && text(request.resource.data.destination, 240)
+        && request.resource.data.type in ['PURCHASE', 'PICKUP', 'DELIVERY']
+        && priority(request.resource.data.priority)
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 2000;
+
+      allow update: if preparesOrder() || advancesOrder();
+
+      function preparesOrder() {
+        let data = request.resource.data;
+        return hasRole('manager') && resource.data.status == 'PENDING'
+          && data.diff(resource.data).affectedKeys().hasOnly(['origin', 'driverUid', 'confirmedPriority', 'status'])
+          && data.status == 'READY'
+          && text(data.origin, 240) && text(data.driverUid, 128)
+          && roleOf(data.driverUid) == 'driver'
+          && priority(data.confirmedPriority);
+      }
+
+      function advancesOrder() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return hasRole('driver') && before.driverUid == request.auth.uid
+          && after.diff(before).affectedKeys().hasOnly(['status'])
+          && (before.status == 'READY' && after.status == 'ON_THE_WAY'
+            || before.status == 'ON_THE_WAY' && after.status == 'PICKED_UP'
+            || before.status == 'PICKED_UP' && after.status == 'DELIVERED');
+      }
+    }
+  }
+}
